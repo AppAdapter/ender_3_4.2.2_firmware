@@ -4,11 +4,23 @@ on:
   push:
     paths:
       - 'builds/**'
-  schedule:
-    - cron:  '30 3 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
 
 jobs:
   create_builds:
-    runs-on: ubuntu-latest 
+    runs-on: ubuntu-latest
     steps:
     - uses: zisismaras/marlin_auto_build@master
+      continue-on-error: true
+    - name: Guardar los .bin como artifact
+      if: always()
+      uses: actions/upload-artifact@v4
+      with:
+        name: firmware-bin
+        path: |
+          **/*.bin
+        include-hidden-files: true
+        if-no-files-found: warn
